@@ -5,6 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Weather App</title>
     <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f5f5f5;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --border-color: #e0e0e0;
+            --gradient-1: #667eea;
+            --gradient-2: #764ba2;
+        }
+
+        body.dark-mode {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2d2d2d;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --border-color: #404040;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -19,22 +37,53 @@
             justify-content: center;
             align-items: center;
             padding: 20px;
+            color: var(--text-primary);
+            transition: background 0.3s ease;
         }
 
         .container {
-            background: white;
+            background: var(--bg-primary);
             border-radius: 20px;
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
             padding: 40px;
             max-width: 500px;
             width: 100%;
+            transition: background 0.3s ease;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
         }
 
         h1 {
             text-align: center;
-            color: #333;
-            margin-bottom: 30px;
+            color: var(--text-primary);
             font-size: 28px;
+            flex: 1;
+        }
+
+        .theme-toggle {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            transform: scale(1.05);
         }
 
         .form-group {
@@ -43,7 +92,7 @@
 
         label {
             display: block;
-            color: #555;
+            color: var(--text-secondary);
             font-weight: 600;
             margin-bottom: 8px;
             font-size: 14px;
@@ -53,9 +102,11 @@
         select {
             width: 100%;
             padding: 12px 15px;
-            border: 2px solid #e0e0e0;
+            border: 2px solid var(--border-color);
             border-radius: 8px;
             font-size: 16px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
             transition: border-color 0.3s;
         }
 
@@ -86,6 +137,22 @@
             transform: translateY(0);
         }
 
+        .location-button {
+            width: 100%;
+            padding: 10px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+
+        .location-button:hover {
+            background: #5568d3;
+        }
+
         .error {
             background: #fee;
             color: #c33;
@@ -93,6 +160,12 @@
             border-radius: 8px;
             margin-top: 20px;
             border-left: 4px solid #c33;
+        }
+
+        body.dark-mode .error {
+            background: rgba(204, 51, 51, 0.2);
+            color: #ff9999;
+            border-left-color: #ff9999;
         }
 
         .weather-card {
@@ -156,12 +229,283 @@
             margin-bottom: 15px;
             text-align: center;
         }
+
+        .search-history {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .history-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .history-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .history-item {
+            background: var(--bg-secondary);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-primary);
+        }
+
+        .history-item:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .forecast-section {
+            margin-top: 30px;
+        }
+
+        .forecast-title {
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .forecast-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+        }
+
+        .forecast-card {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .forecast-date {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .forecast-icon {
+            font-size: 32px;
+            margin: 8px 0;
+        }
+
+        .forecast-temps {
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .forecast-high {
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .forecast-low {
+            opacity: 0.8;
+        }
+
+        .forecast-condition {
+            font-size: 11px;
+            opacity: 0.8;
+        }
+
+        .forecast-precip {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 6px;
+        }
+
+        .aqi-section {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 15px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .aqi-header {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .aqi-badge {
+            display: inline-block;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin: 0 auto 15px;
+            padding: 20px;
+        }
+
+        .aqi-value {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .aqi-category {
+            font-size: 12px;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .aqi-recommendation {
+            font-size: 13px;
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+
+        .aqi-pollutants {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .pollutant {
+            background: var(--bg-primary);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .pollutant-name {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .pollutant-value {
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+
+        .aqi-info {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-align: center;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .hourly-section {
+            margin-top: 30px;
+            color: white;
+        }
+
+        .hourly-header {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .hourly-toggle {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            color: white;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+
+        .hourly-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .hourly-container {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .hourly-container.expanded {
+            max-height: 250px;
+        }
+
+        .hourly-cards {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding: 10px 0;
+            scroll-behavior: smooth;
+        }
+
+        .hourly-card {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 12px;
+            min-width: 80px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .hourly-time {
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .hourly-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .hourly-temp {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .hourly-precip {
+            font-size: 11px;
+            opacity: 0.8;
+            margin-bottom: 4px;
+        }
+
+        .hourly-wind {
+            font-size: 11px;
+            opacity: 0.8;
+        }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>🌍 Weather App</h1>
+        <div class="header">
+            <h1>🌍 Weather App</h1>
+            <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Dark/Light Mode">🌙</button>
+        </div>
 
+        <button class="location-button" onclick="getLocation()">📍 Use My Location</button>
+        
         <form method="POST" action="/">
             <div class="form-group">
                 <label for="city">Enter a City Name:</label>
@@ -176,6 +520,11 @@
             </div>
             <button type="submit">Search Weather</button>
         </form>
+
+        <div class="search-history" id="searchHistory" style="display: none;">
+            <div class="history-title">Recent Searches</div>
+            <div class="history-items" id="historyItems"></div>
+        </div>
 
         {% if error %}
             <div class="error">{{ error }}</div>
@@ -201,8 +550,212 @@
                         <div class="detail-value">{{ weather_data.wind_speed }} mph</div>
                     </div>
                 </div>
+                
+                {% if weather_data.aqi %}
+                <div class="aqi-section">
+                    <div class="aqi-header">Air Quality Index (AQI)</div>
+                    <div style="text-align: center;">
+                        <div class="aqi-badge" style="background-color: {{ weather_data.aqi.color }}; width: 100px; height: 100px; margin: 0 auto 15px;">
+                            <div class="aqi-value">{{ weather_data.aqi.index }}</div>
+                        </div>
+                    </div>
+                    <div class="aqi-category">{{ weather_data.aqi.category }}</div>
+                    <div class="aqi-recommendation">{{ weather_data.aqi.recommendation }}</div>
+                    
+                    <div class="aqi-pollutants">
+                        <div class="pollutant">
+                            <div class="pollutant-name">PM2.5</div>
+                            <div class="pollutant-value">{{ weather_data.aqi.pm25 }} µg/m³</div>
+                        </div>
+                        <div class="pollutant">
+                            <div class="pollutant-name">PM10</div>
+                            <div class="pollutant-value">{{ weather_data.aqi.pm10 }} µg/m³</div>
+                        </div>
+                        <div class="pollutant">
+                            <div class="pollutant-name">O₃</div>
+                            <div class="pollutant-value">{{ weather_data.aqi.o3 }} ppb</div>
+                        </div>
+                        <div class="pollutant">
+                            <div class="pollutant-name">NO₂</div>
+                            <div class="pollutant-value">{{ weather_data.aqi.no2 }} ppb</div>
+                        </div>
+                    </div>
+                    
+                    <div class="aqi-info">
+                        📊 Based on US EPA AQI standards | Updated in real-time
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if weather_data.hourly %}
+                <div class="hourly-section">
+                    <div class="hourly-header">24-Hour Forecast</div>
+                    <div class="hourly-toggle" onclick="toggleHourly()">
+                        <span id="hourlyToggleText">▼ Show Hourly Forecast</span>
+                    </div>
+                    <div class="hourly-container" id="hourlyContainer">
+                        <div class="hourly-cards">
+                            {% for hour in weather_data.hourly %}
+                            <div class="hourly-card">
+                                <div class="hourly-time">{{ hour.time }}</div>
+                                <div class="hourly-icon">{{ hour.icon }}</div>
+                                <div class="hourly-temp">{{ hour.temperature }}°{{ weather_data.unit }}</div>
+                                <div class="hourly-precip">💧 {{ hour.precipitation }}%</div>
+                                <div class="hourly-wind">💨 {{ hour.wind_speed }} mph</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if weather_data.forecast %}
+                <div class="forecast-section">
+                    <div class="forecast-title">5-Day Forecast</div>
+                    <div class="forecast-cards">
+                        {% for day in weather_data.forecast %}
+                        <div class="forecast-card">
+                            <div class="forecast-date">{{ day.date }}</div>
+                            <div class="forecast-icon">{{ day.icon }}</div>
+                            <div class="forecast-temps">
+                                <div class="forecast-high">{{ day.max_temp }}°</div>
+                                <div class="forecast-low">{{ day.min_temp }}°</div>
+                            </div>
+                            <div class="forecast-condition">{{ day.condition }}</div>
+                            {% if day.precipitation > 0 %}
+                            <div class="forecast-precip">🌧️ {{ day.precipitation }}mm</div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
             </div>
         {% endif %}
     </div>
+
+    <script>
+        // Dark/Light Mode Toggle
+        function toggleTheme() {
+            const body = document.body;
+            const toggle = document.querySelector('.theme-toggle');
+            
+            body.classList.toggle('dark-mode');
+            
+            // Save preference
+            localStorage.setItem('theme', body.classList.contains('dark-mode') ? 'dark' : 'light');
+            
+            // Update button icon
+            toggle.textContent = body.classList.contains('dark-mode') ? '☀️' : '🌙';
+        }
+
+        // Load theme preference on page load
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            const toggle = document.querySelector('.theme-toggle');
+            
+            if (savedTheme === 'dark' || (savedTheme === null && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.body.classList.add('dark-mode');
+                toggle.textContent = '☀️';
+            } else {
+                toggle.textContent = '🌙';
+            }
+        }
+
+        // Toggle hourly forecast
+        function toggleHourly() {
+            const container = document.getElementById('hourlyContainer');
+            const toggleText = document.getElementById('hourlyToggleText');
+            
+            container.classList.toggle('expanded');
+            
+            if (container.classList.contains('expanded')) {
+                toggleText.textContent = '▲ Hide Hourly Forecast';
+            } else {
+                toggleText.textContent = '▼ Show Hourly Forecast';
+            }
+        }
+
+        // Load search history
+        function loadSearchHistory() {
+            const history = JSON.parse(localStorage.getItem('weatherHistory') || '[]');
+            const historyDiv = document.getElementById('searchHistory');
+            const historyItems = document.getElementById('historyItems');
+            
+            if (history.length > 0) {
+                historyDiv.style.display = 'block';
+                historyItems.innerHTML = history.map(city => 
+                    `<div class="history-item" onclick="searchCity('${city}')">${city}</div>`
+                ).join('');
+            }
+        }
+
+        // Save city to search history
+        function addToHistory(city) {
+            let history = JSON.parse(localStorage.getItem('weatherHistory') || '[]');
+            if (!history.includes(city)) {
+                history.unshift(city);
+                history = history.slice(0, 5);
+                localStorage.setItem('weatherHistory', JSON.stringify(history));
+                loadSearchHistory();
+            }
+        }
+
+        // Search for a city
+        function searchCity(city) {
+            document.getElementById('city').value = city;
+            const form = document.querySelector('form');
+            form.submit();
+        }
+
+        // Geolocation function
+        function getLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    position => {
+                        const lat = position.coords.latitude;
+                        const lon = position.coords.longitude;
+                        reverseGeocode(lat, lon);
+                    },
+                    error => {
+                        alert('Unable to get location. Please enable location services.');
+                    }
+                );
+            } else {
+                alert('Geolocation is not supported by your browser.');
+            }
+        }
+
+        // Reverse geocode coordinates to city name
+        function reverseGeocode(lat, lon) {
+            const geocodingAPI = 'https://geocoding-api.open-meteo.com/v1/search';
+            fetch(`${geocodingAPI}?latitude=${lat}&longitude=${lon}&language=en&format=json`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.results && data.results.length > 0) {
+                        const city = data.results[0].name;
+                        searchCity(city);
+                    }
+                })
+                .catch(error => console.error('Reverse geocoding failed:', error));
+        }
+
+        // Load history on page load
+        window.addEventListener('load', loadSearchHistory);
+
+        // Track form submission to save to history
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTheme();
+            const form = document.querySelector('form');
+            if (form) {
+                form.addEventListener('submit', (e) => {
+                    const city = document.getElementById('city').value;
+                    if (city) {
+                        addToHistory(city);
+                    }
+                });
+            }
+        });
+    </script>
 </body>
 </html>
