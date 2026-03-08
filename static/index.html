@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .calculator {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .display-area {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: right;
+        }
+
+        .expression {
+            font-size: 18px;
+            opacity: 0.7;
+            min-height: 24px;
+            word-wrap: break-word;
+            word-break: break-all;
+        }
+
+        .result {
+            font-size: 48px;
+            font-weight: bold;
+            margin-top: 10px;
+            min-height: 60px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: flex-end;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            background: #e0e0e0;
+            padding: 1px;
+        }
+
+        button {
+            border: none;
+            padding: 20px;
+            font-size: 24px;
+            font-weight: 600;
+            cursor: pointer;
+            background: white;
+            color: #333;
+            transition: all 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        button:hover {
+            background: #f5f5f5;
+        }
+
+        button.operator {
+            background: #667eea;
+            color: white;
+        }
+
+        button.operator:hover {
+            background: #5568d3;
+        }
+
+        button.equals {
+            background: #48bb78;
+            color: white;
+            grid-column: 1 / -1;
+        }
+
+        button.equals:hover {
+            background: #38a169;
+        }
+
+        button.clear {
+            background: #f56565;
+            color: white;
+            grid-column: 1 / -1;
+        }
+
+        button.clear:hover {
+            background: #e53e3e;
+        }
+
+        .error {
+            color: #ff6b6b;
+            font-size: 14px;
+            margin-top: 5px;
+            min-height: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div class="display-area">
+            <div class="expression" id="expression"></div>
+            <div class="result" id="result">0</div>
+            <div class="error" id="error"></div>
+        </div>
+        <div class="buttons">
+            <button class="clear" onclick="clearDisplay()">C</button>
+            <button class="operator" onclick="appendOperator('/')">&divide;</button>
+            <button class="operator" onclick="appendOperator('*')">&times;</button>
+            <button class="operator" onclick="appendOperator('-')">−</button>
+            
+            <button onclick="appendNumber('7')">7</button>
+            <button onclick="appendNumber('8')">8</button>
+            <button onclick="appendNumber('9')">9</button>
+            <button class="operator" onclick="appendOperator('+')">+</button>
+            
+            <button onclick="appendNumber('4')">4</button>
+            <button onclick="appendNumber('5')">5</button>
+            <button onclick="appendNumber('6')">6</button>
+            <button class="operator" onclick="appendOperator('**')">x²</button>
+            
+            <button onclick="appendNumber('1')">1</button>
+            <button onclick="appendNumber('2')">2</button>
+            <button onclick="appendNumber('3')">3</button>
+            <button class="operator" onclick="appendOperator('%')">%</button>
+            
+            <button onclick="appendNumber('0')" style="grid-column: 1 / 3;">0</button>
+            <button onclick="appendDecimal()">.</button>
+            <button class="operator" onclick="appendOperator('//')">÷</button>
+            
+            <button class="equals" onclick="calculate()">= Calculate</button>
+        </div>
+    </div>
+
+    <script>
+        let currentExpression = "";
+        let lastOperator = "";
+
+        function appendNumber(num) {
+            currentExpression += num;
+            updateDisplay();
+            clearError();
+        }
+
+        function appendOperator(op) {
+            if (currentExpression === "") return;
+            
+            // Prevent multiple operators in a row
+            if (lastOperator && currentExpression.endsWith(lastOperator)) {
+                currentExpression = currentExpression.slice(0, -lastOperator.length) + op;
+            } else {
+                currentExpression += op;
+            }
+            lastOperator = op;
+            updateDisplay();
+            clearError();
+        }
+
+        function appendDecimal() {
+            if (!currentExpression.includes(".")) {
+                appendNumber(".");
+            }
+        }
+
+        function clearDisplay() {
+            currentExpression = "";
+            lastOperator = "";
+            updateDisplay();
+            clearError();
+        }
+
+        function updateDisplay() {
+            document.getElementById("expression").textContent = currentExpression;
+            document.getElementById("result").textContent = currentExpression || "0";
+        }
+
+        function clearError() {
+            document.getElementById("error").textContent = "";
+        }
+
+        function setError(message) {
+            document.getElementById("error").textContent = message;
+        }
+
+        async function calculate() {
+            if (currentExpression === "") return;
+
+            try {
+                const response = await fetch("/api/calc", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ expression: currentExpression }),
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    setError(error.detail || "Error calculating");
+                    return;
+                }
+
+                const data = await response.json();
+                currentExpression = String(data.result);
+                lastOperator = "";
+                updateDisplay();
+                clearError();
+            } catch (error) {
+                setError("Network error");
+                console.error(error);
+            }
+        }
+
+        // Allow Enter key for calculation
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                calculate();
+            } else if (e.key === "Escape") {
+                clearDisplay();
+            } else if (e.key === "Backspace") {
+                currentExpression = currentExpression.slice(0, -1);
+                updateDisplay();
+            }
+        });
+
+        // Initialize display
+        updateDisplay();
+    </script>
+</body>
+</html>
